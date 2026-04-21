@@ -1,9 +1,10 @@
+
 # PostgreSQL. Versions 9.3 and up are supported.
 #
 # Install the pg driver:
 #   gem install pg
 # On macOS with Homebrew:
-#   gem install pg -- --with-pg-config=/opt/homebrew/bin/pg_config
+#   gem install pg -- --with-pg-config=/usr/local/bin/pg_config
 # On Windows:
 #   gem install pg
 #       Choose the win32 build.
@@ -17,12 +18,30 @@ default: &default
   encoding: unicode
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
 
+sqlite: &sqlite
+  adapter: sqlite3
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
 
 development:
-  <<: *default
-  database: statue_scanner_development
+  primary:
+    <<: *default
+    database: statue_scanner_development
+  queue:
+    <<: *sqlite
+    database: storage/statue_scanner_development_queue.sqlite3
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *sqlite
+    database: storage/statue_scanner_development_cable.sqlite3
+    migrations_paths: db/cable_migrate
+  cache:
+    <<: *sqlite
+    database: storage/statue_scanner_development_cache.sqlite3
+    migrations_paths: db/cache_migrate
+
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
@@ -75,12 +94,6 @@ test:
 #   production:
 #     url: <%= ENV["MY_APP_DATABASE_URL"] %>
 #
-# Connection URLs for non-primary databases can also be configured using
-# environment variables. The variable name is formed by concatenating the
-# connection name with `_DATABASE_URL`. For example:
-#
-#   CACHE_DATABASE_URL="postgres://cacheuser:cachepass@localhost/cachedatabase"
-#
 # Read https://guides.rubyonrails.org/configuring.html#configuring-a-database
 # for a full overview on how database connection configuration can be specified.
 #
@@ -89,7 +102,7 @@ production:
     <<: *default
     database: statue_scanner_production
     username: statue_scanner
-    password: <%= ENV["STATUE_SCANNER_DATABASE_PASSWORD"] %>
+    password: <%= ENV["statue_scanner_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
     database: statue_scanner_production_cache
