@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/lazaronixon/css-zero.git
-  revision: 8afb53f4e2927ef19302072d3442eadd047348e6
+  revision: 3a108f828b234b66ca76263916e97419ba408b35
   specs:
     css-zero (3.2.0)
 
